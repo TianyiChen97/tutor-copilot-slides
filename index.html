@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutor CoPilot Slides</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #1a1a2e; color: #eee; }
+  .slide {
+    width: 100vw; height: 100vh; display: none; padding: 60px 80px;
+    flex-direction: column; justify-content: center;
+  }
+  .slide.active { display: flex; }
+
+  /* Slide 1 */
+  .slide1 h1 { font-size: 2.2em; color: #a78bfa; margin-bottom: 8px; }
+  .slide1 .authors { font-size: 1em; color: #999; margin-bottom: 6px; }
+  .slide1 .affil { font-size: 0.9em; color: #777; margin-bottom: 30px; }
+  .slide1 h2 { font-size: 1.3em; color: #c4b5fd; margin-bottom: 16px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+  .slide1 ul { list-style: none; font-size: 1.05em; line-height: 1.8; }
+  .slide1 ul li::before { content: "\25B8 "; color: #a78bfa; }
+  .slide1 .highlight { color: #fbbf24; font-weight: 600; }
+  .slide1 .stat { color: #34d399; font-weight: 600; }
+
+  /* Slide 2 - Interface mockup */
+  .slide2 { padding: 30px 50px; background: #0f172a; }
+  .slide2 h1 { font-size: 1.8em; color: #a78bfa; margin-bottom: 20px; text-align: center; }
+  .interface-container {
+    display: flex; gap: 20px; flex: 1; max-height: calc(100vh - 120px);
+  }
+  /* Left: tutoring platform */
+  .tutor-platform {
+    flex: 1.1; background: #1e293b; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #334155;
+  }
+  .platform-header {
+    background: #334155; padding: 12px 18px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.95em;
+  }
+  .platform-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .platform-header .dot.r { background: #ef4444; } .platform-header .dot.y { background: #eab308; } .platform-header .dot.g { background: #22c55e; }
+  .platform-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* Problem + whiteboard area */
+  .left-panel { width: 45%; border-right: 1px solid #334155; display: flex; flex-direction: column; }
+  .problem-box {
+    padding: 16px; background: #0f172a; margin: 12px; border-radius: 8px; border: 1px solid #475569;
+  }
+  .problem-box .label { font-size: 0.7em; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; margin-bottom: 6px; }
+  .problem-box .problem-text { font-size: 0.95em; line-height: 1.5; }
+  .whiteboard {
+    flex: 1; margin: 0 12px 12px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 0.85em; font-style: italic;
+  }
+
+  /* Chat area */
+  .chat-panel { flex: 1; display: flex; flex-direction: column; }
+  .chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg {
+    max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.85em; line-height: 1.5;
+  }
+  .msg.tutor { background: #3b82f6; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.student { background: #334155; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg .sender { font-size: 0.7em; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; opacity: 0.7; }
+  .chat-input {
+    display: flex; padding: 10px; gap: 8px; border-top: 1px solid #334155;
+  }
+  .chat-input input {
+    flex: 1; background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 10px 14px; color: #e2e8f0; font-size: 0.85em;
+  }
+  .copilot-btn {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa); border: none; border-radius: 8px; padding: 10px 16px;
+    color: #fff; font-weight: 700; cursor: pointer; font-size: 0.8em; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 0 12px rgba(167,139,250,0.4); animation: glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 8px rgba(167,139,250,0.3); }
+    to { box-shadow: 0 0 20px rgba(167,139,250,0.6); }
+  }
+
+  /* Right: CoPilot panel */
+  .copilot-panel {
+    width: 340px; background: #1e293b; border-radius: 12px; border: 2px solid #7c3aed; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .copilot-header {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9); padding: 14px 18px; font-weight: 700; font-size: 1em; display: flex; align-items: center; gap: 8px;
+  }
+  .copilot-header .icon { font-size: 1.2em; }
+
+  .copilot-body { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+
+  .step-badge {
+    display: inline-block; background: #7c3aed; color: #fff; font-size: 0.65em; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+
+  .privacy-note {
+    background: #0f172a; border-radius: 8px; padding: 12px; border-left: 3px solid #eab308; font-size: 0.78em; line-height: 1.5;
+  }
+  .privacy-note .title { color: #eab308; font-weight: 700; margin-bottom: 4px; font-size: 0.85em; }
+  .privacy-note code { background: #334155; padding: 1px 5px; border-radius: 3px; font-size: 0.9em; color: #fbbf24; }
+
+  .suggestion-card {
+    background: #0f172a; border-radius: 8px; padding: 14px; border: 1px solid #475569;
+  }
+  .suggestion-card .strat-label { color: #a78bfa; font-weight: 700; font-size: 0.8em; margin-bottom: 8px; }
+  .suggestion-card .suggestion-text { font-size: 0.85em; line-height: 1.6; color: #cbd5e1; }
+  .suggestion-card .suggestion-text em { color: #fbbf24; font-style: normal; font-weight: 600; }
+
+  .strategy-options { display: flex; gap: 6px; flex-wrap: wrap; }
+  .strat-pill {
+    background: #334155; border: 1px solid #475569; border-radius: 20px; padding: 6px 12px;
+    font-size: 0.72em; color: #94a3b8; cursor: pointer;
+  }
+  .strat-pill.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+
+  .action-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+  .action-btns button {
+    flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #334155;
+    color: #e2e8f0; font-size: 0.75em; cursor: pointer; font-weight: 600;
+  }
+  .action-btns button.primary { background: #7c3aed; border-color: #7c3aed; }
+
+  /* Annotations */
+  .annotation {
+    position: absolute; font-size: 0.7em; color: #94a3b8; font-style: italic; line-height: 1.4; max-width: 200px;
+  }
+
+  /* Slide 3 - Strategy taxonomy */
+  .slide3 { padding: 50px 80px; }
+  .slide3 h1 { font-size: 2em; color: #a78bfa; margin-bottom: 8px; }
+  .slide3 .subtitle { font-size: 0.95em; color: #94a3b8; margin-bottom: 30px; font-style: italic; }
+  .strategy-columns { display: flex; gap: 30px; flex: 1; }
+  .strategy-col { flex: 1; }
+  .strategy-col h2 {
+    font-size: 1.2em; padding: 10px 16px; border-radius: 8px 8px 0 0; margin-bottom: 0;
+  }
+  .strategy-col.high h2 { background: #065f46; color: #34d399; }
+  .strategy-col.low h2 { background: #7f1d1d; color: #fca5a5; }
+  .strategy-col .col-desc {
+    font-size: 0.85em; padding: 10px 16px; margin-bottom: 2px; color: #94a3b8; font-style: italic;
+  }
+  .strategy-col.high .col-desc { background: #064e3b; }
+  .strategy-col.low .col-desc { background: #6b1a1a; }
+  .strat-item {
+    padding: 16px; border-bottom: 1px solid #334155;
+  }
+  .strategy-col.high .strat-item { background: #0f2922; }
+  .strategy-col.low .strat-item { background: #1c1117; }
+  .strat-item .strat-name { font-weight: 700; font-size: 1em; margin-bottom: 6px; }
+  .strategy-col.high .strat-name { color: #34d399; }
+  .strategy-col.low .strat-name { color: #fca5a5; }
+  .strat-item .strat-def { font-size: 0.88em; color: #cbd5e1; line-height: 1.5; margin-bottom: 8px; }
+  .strat-item .strat-ex {
+    font-size: 0.82em; color: #94a3b8; padding: 8px 12px; background: rgba(0,0,0,0.25);
+    border-radius: 6px; border-left: 3px solid #475569; font-style: italic;
+  }
+
+  /* Nav */
+  .nav {
+    position: fixed; bottom: 20px; right: 30px; display: flex; gap: 10px; z-index: 100;
+  }
+  .nav button {
+    background: #334155; border: 1px solid #475569; color: #e2e8f0; padding: 8px 18px;
+    border-radius: 8px; cursor: pointer; font-size: 0.9em;
+  }
+  .nav button:hover { background: #475569; }
+  .slide-num { position: fixed; bottom: 24px; left: 30px; color: #475569; font-size: 0.85em; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Abstract -->
+<div class="slide slide1 active" id="slide1">
+  <h1>Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise</h1>
+  <div class="authors">Rose E. Wang, Ana T. Ribeiro, Carly D. Robinson, Susanna Loeb, Dora Demszky</div>
+  <div class="affil">Stanford University &mdash; arXiv:2410.03017v2, Jan 2025</div>
+
+  <h2>Problem</h2>
+  <ul>
+    <li>Training novice educators with expert guidance is <span class="highlight">effective but expensive</span> ($3,300+/teacher)</li>
+    <li>Under-served communities are <span class="highlight">disproportionately hurt</span> &mdash; most likely taught by inexperienced educators</li>
+    <li>LMs alone fail in real-world K-12 settings and lack <span class="highlight">latent expert reasoning</span></li>
+  </ul>
+
+  <h2>Approach</h2>
+  <ul>
+    <li>Tutor CoPilot: a <span class="highlight">Human-AI system</span> providing real-time, expert-like guidance to tutors as they tutor</li>
+    <li>Uses the <span class="highlight">Bridge method</span> to extract expert decision-making into LM instructions</li>
+  </ul>
+
+  <h2>Study &amp; Results</h2>
+  <ul>
+    <li><span class="highlight">First RCT of a Human-AI system in live tutoring</span>: 900 tutors, 1,800 K-12 students, Title I schools</li>
+    <li>Students with CoPilot tutors are <span class="stat">+4 p.p.</span> more likely to master topics (62% &rarr; 66%, p&lt;0.01)</li>
+    <li>Lower-rated tutors benefit most: <span class="stat">+9 p.p.</span> (56% &rarr; 65%); lower-experienced: <span class="stat">+7 p.p.</span> (61% &rarr; 68%)</li>
+    <li>Treatment tutors use more <span class="stat">high-quality strategies</span> (guiding questions, explanations) and less answer-giving</li>
+    <li>Estimated cost: <span class="stat">$20/tutor/year</span></li>
+  </ul>
+</div>
+
+<!-- SLIDE 2: Interface Mockup -->
+<div class="slide slide2" id="slide2">
+  <h1>How Tutor CoPilot Works &mdash; Tutor's View</h1>
+  <div class="interface-container">
+
+    <!-- Left: Tutoring Platform -->
+    <div class="tutor-platform">
+      <div class="platform-header">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span>FEV Tutor &mdash; Live Session</span>
+        <span style="margin-left:auto; font-size:0.8em; color:#94a3b8;">Grade 4 Math &bull; Subtraction</span>
+      </div>
+      <div class="platform-body">
+        <div class="left-panel">
+          <div class="problem-box">
+            <div class="label">Problem</div>
+            <div class="problem-text">
+              If Bob has 10 apples and gives 5 to Alice, how many apples does Bob have left?
+            </div>
+          </div>
+          <div class="whiteboard">
+            Shared Whiteboard
+          </div>
+        </div>
+        <div class="chat-panel">
+          <div class="chat-messages">
+            <div class="msg tutor">
+              <div class="sender">Serina (Tutor)</div>
+              Hi Robbie! Let's start with your first problem.
+            </div>
+            <div class="msg student">
+              <div class="sender">Robbie (Student)</div>
+              hi
+            </div>
+            <div class="msg tutor">
+              <div class="sender">Serina (Tutor)</div>
+              If Bob has 10 apples and gives 5 to Alice, how many apples does Bob have left?
+            </div>
+            <div class="msg student">
+              <div class="sender">Robbie (Student)</div>
+              57
+            </div>
+            <div class="msg tutor" style="background: #1e40af; border: 1px dashed #60a5fa; opacity: 0.7;">
+              <div class="sender" style="color:#93c5fd;">Serina is thinking...</div>
+              <span style="font-style: italic; font-size: 0.85em;">The student made an error. What should I say?</span>
+            </div>
+          </div>
+          <div class="chat-input">
+            <input type="text" placeholder="Type a message..." disabled>
+            <button class="copilot-btn">
+              <span style="font-size:1.1em;">&#9881;</span> CoPilot
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: CoPilot Panel -->
+    <div class="copilot-panel">
+      <div class="copilot-header">
+        <span class="icon">&#9881;</span> Tutor CoPilot
+      </div>
+      <div class="copilot-body">
+
+        <!-- Step 1: Privacy -->
+        <div>
+          <div class="step-badge">Step 1 &mdash; Privacy</div>
+          <div class="privacy-note">
+            <div class="title">De-identification applied</div>
+            "Serina" &rarr; <code>[TUTOR]</code> &nbsp; "Robbie" &rarr; <code>[STUDENT]</code><br>
+            Context limited to last 10 messages before sending to LM.
+          </div>
+        </div>
+
+        <!-- Step 2: Strategy Selection -->
+        <div>
+          <div class="step-badge">Step 2 &mdash; Choose Strategy</div>
+          <div class="strategy-options">
+            <span class="strat-pill">Ask a Question</span>
+            <span class="strat-pill">Explain a Concept</span>
+            <span class="strat-pill active">Provide a Hint</span>
+            <span class="strat-pill">Worked Example</span>
+            <span class="strat-pill">Simplify the Question</span>
+            <span class="strat-pill">Affirm Answer</span>
+          </div>
+        </div>
+
+        <!-- Step 3: Generated Suggestion -->
+        <div>
+          <div class="step-badge">Step 3 &mdash; AI Suggestion (via Bridge)</div>
+          <div class="suggestion-card">
+            <div class="strat-label">&#128161; Provide a Hint</div>
+            <div class="suggestion-text">
+              Good effort, but let's try it together! If Bob originally has <em>10 apples</em> and gives 5 to Alice, we would <em>subtract</em> 5 from 10. Can you try to identify what we would be subtracting?
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Customize -->
+        <div>
+          <div class="step-badge">Step 4 &mdash; Tutor Customizes</div>
+          <div class="action-btns">
+            <button>&#9998; Edit</button>
+            <button>&#128260; Regenerate</button>
+            <button>&#128317; New Strategy</button>
+            <button class="primary">&#10148; Use This</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SLIDE 3: Strategy Taxonomy -->
+<div class="slide slide3" id="slide3">
+  <h1>Teaching Strategies: High vs. Low Quality</h1>
+  <div class="subtitle">Strategies that foster students' understanding vs. strategies that lead students directly to the solution or passively engage students</div>
+  <div class="strategy-columns">
+
+    <div class="strategy-col high">
+      <h2>High-Quality Strategies</h2>
+      <div class="col-desc">Foster active student engagement and cognitive development</div>
+
+      <div class="strat-item">
+        <div class="strat-name">Prompt Student to Explain</div>
+        <div class="strat-def">The tutor prompts the student to explain a concept, rule, or their reasoning.</div>
+        <div class="strat-ex">"Go ahead and try to explain how you got the answer."</div>
+      </div>
+
+      <div class="strat-item">
+        <div class="strat-name">Ask Question to Guide Thinking</div>
+        <div class="strat-def">The tutor asks the student a question to help them think through the problem.</div>
+        <div class="strat-ex">"What number can we multiply the number 10 to get an equal value of 100?"</div>
+      </div>
+
+      <div class="strat-item" style="border-bottom:none;">
+        <div class="strat-name">Affirm Student's Correct Attempt</div>
+        <div class="strat-def">The tutor affirms the student's correct attempt.</div>
+        <div class="strat-ex">"Yes, 20 is the correct answer."</div>
+      </div>
+    </div>
+
+    <div class="strategy-col low">
+      <h2>Low-Quality Strategies</h2>
+      <div class="col-desc">Lead students directly to the solution or provide passive support</div>
+
+      <div class="strat-item">
+        <div class="strat-name">Ask Student to Retry</div>
+        <div class="strat-def">The tutor asks the student to recheck their work or try again.</div>
+        <div class="strat-ex">"Please recheck your answer."</div>
+      </div>
+
+      <div class="strat-item">
+        <div class="strat-name">Give Away the Answer / Explanation</div>
+        <div class="strat-def">The tutor provides the answer or explanation to the student.</div>
+        <div class="strat-ex">"So, the greatest number will be 7520."</div>
+      </div>
+
+      <div class="strat-item">
+        <div class="strat-name">Give Away the Solution Strategy</div>
+        <div class="strat-def">The tutor provides a strategy for solving the problem.</div>
+        <div class="strat-ex">"We can order the list according to the hundredths place value."</div>
+      </div>
+
+      <div class="strat-item" style="border-bottom:none;">
+        <div class="strat-name">Encourage Student in Generic Way</div>
+        <div class="strat-def">The tutor encourages the student without being specific about the student's attempt.</div>
+        <div class="strat-ex">"That's a good try!"</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="slide-num" id="slideNum">1 / 3</div>
+<div class="nav">
+  <button onclick="go(-1)">&larr; Prev</button>
+  <button onclick="go(1)">Next &rarr;</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  function go(d) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(slides.length - 1, current + d));
+    slides[current].classList.add('active');
+    document.getElementById('slideNum').textContent = (current + 1) + ' / ' + slides.length;
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+</script>
+
+</body>
+</html>
